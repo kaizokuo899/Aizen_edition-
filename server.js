@@ -4,6 +4,8 @@ const { Server } = require('socket.io');
 const path = require('path');
 const fs = require('fs');
 const pino = require('pino');
+const baileys = require('baileys');
+
 const {
   default: makeWASocket,
   useMultiFileAuthState,
@@ -11,9 +13,19 @@ const {
   delay,
   fetchLatestBaileysVersion,
   Browsers,
-  makeCacheableSignalKeyStore,
-  jidNormalizedUser
-} = require('baileys');
+  makeCacheableSignalKeyStore
+} = baileys;
+
+const jidNormalizedUser =
+  typeof baileys.jidNormalizedUser === 'function'
+    ? baileys.jidNormalizedUser
+    : (jid) => {
+        const s = String(jid || '').trim();
+        if (!s) return '';
+        const [userPart, serverPart] = s.split('@');
+        const cleanUser = String(userPart || '').split(':')[0];
+        return serverPart ? `${cleanUser}@${serverPart}` : cleanUser;
+      };
 
 const app = express();
 const server = http.createServer(app);
@@ -199,7 +211,6 @@ async function buildGroupMentions(groupJid, rawTagInputs) {
   for (const num of cleanNums) {
     let resolvedJid = null;
 
-    // 1. Group participants mein exact number/JID/LID match karo
     for (const p of participants) {
       const candidates = [p?.jid, p?.id, p?.lid, p?.phoneNumber].filter(Boolean);
       const hit = candidates.some((c) => {
@@ -212,8 +223,7 @@ async function buildGroupMentions(groupJid, rawTagInputs) {
       }
     }
 
-    // 2. Agar group metadata mein direct nahi mila toh WhatsApp onWhatsApp check karo
-    if (!resolvedJid && sock?.onWhatsApp) {
+    if (!resolvedJid && typeof sock?.onWhatsApp === 'function') {
       try {
         const [waCheck] = await sock.onWhatsApp(num);
         if (waCheck?.exists && waCheck?.jid) {
@@ -237,7 +247,6 @@ async function buildGroupMentions(groupJid, rawTagInputs) {
       }
       tagLabels.push(`@${jidKey(cleanMentionJid)}`);
     } else {
-      // Fallback agar member list hidden/LID ho
       const fallbackJid = `${num}@s.whatsapp.net`;
       if (!mentions.includes(fallbackJid)) {
         mentions.push(fallbackJid);
@@ -298,7 +307,7 @@ function runGcInterval() {
         const finalMsg = `${tagText} ${line}`;
         const sent = await sendLineWithCustomGap(gcJob.groupJid, finalMsg, mentions, gcJob.delayMs);
         if (sent) {
-          logEvent('success', `[GC @${gcJob.delayMs}ms] Line #${currentLineNum} | Tagged ${tagText} (Matched in GC: ${matchedCount}/${mentions.length})`);
+          logEvent('success', `[GC @${gcJob.delayMs}ms] Line #${currentLineNum} | Tagged ${tagText} (Matched: ${matchedCount}/${mentions.length})`);
         }
       } else {
         const sent = await sendLineWithCustomGap(gcJob.groupJid, line, [], gcJob.delayMs);
