@@ -3,23 +3,22 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>KYOKA SUIGETSU // AIZEN LIQUID ENGINE</title>
+  <title>KYOKA SUIGETSU // AIZEN GLASS</title>
   <script src="/socket.io/socket.io.js"></script>
   <link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700;900&family=Syne:wght@600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --purple-deep: #581c87;
       --purple-core: #9333ea;
       --purple-mid: #a855f7;
       --purple-bright: #c084fc;
       --lilac-glow: #e9d5ff;
       --rose-alert: #fda4af;
-      --rose-edge: rgba(244, 63, 94, 0.48);
-      --void-bg: #070311;
-      --glass-shell: rgba(31, 11, 61, 0.58);
-      --glass-card: rgba(54, 19, 104, 0.46);
-      --glass-border: rgba(216, 180, 254, 0.36);
-      --glass-highlight: rgba(243, 232, 255, 0.72);
+      --rose-edge: rgba(244, 63, 94, 0.45);
+      --bg-dark: #0a0517;
+      --glass-bg: rgba(126, 34, 206, 0.16);
+      --glass-card: rgba(168, 85, 247, 0.12);
+      --glass-line: rgba(233, 213, 255, 0.28);
+      --glass-bright-line: rgba(243, 232, 255, 0.55);
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -28,391 +27,240 @@
       font-family: 'Space Grotesk', sans-serif;
       color: #f5f3ff;
       min-height: 100vh;
-      background: var(--void-bg);
+      background: var(--bg-dark);
       overflow-x: hidden;
       position: relative;
     }
 
-    .liquid-bg {
+    .glass-backdrop {
       position: fixed;
       inset: 0;
       background:
-        radial-gradient(circle at 15% 15%, rgba(168, 85, 247, 0.46), transparent 46%),
-        radial-gradient(circle at 86% 20%, rgba(147, 51, 234, 0.42), transparent 50%),
-        radial-gradient(circle at 50% 88%, rgba(216, 180, 254, 0.22), transparent 56%),
-        linear-gradient(160deg, #090416 0%, #1b073a 52%, #070312 100%);
-      z-index: -2;
-      animation: bgShift 15s ease-in-out infinite alternate;
-    }
-
-    @keyframes bgShift {
-      0% { filter: hue-rotate(0deg) saturate(1.05); }
-      100% { filter: hue-rotate(12deg) saturate(1.22); }
-    }
-
-    .liquid-grid {
-      position: fixed;
-      inset: 0;
-      background-image:
-        linear-gradient(rgba(216, 180, 254, 0.045) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(168, 85, 247, 0.045) 1px, transparent 1px);
-      background-size: 32px 32px;
+        radial-gradient(circle at 18% 18%, rgba(168, 85, 247, 0.36), transparent 46%),
+        radial-gradient(circle at 84% 22%, rgba(147, 51, 234, 0.32), transparent 50%),
+        radial-gradient(circle at 50% 85%, rgba(192, 132, 252, 0.18), transparent 56%),
+        linear-gradient(160deg, #0b0518 0%, #190836 52%, #080412 100%);
       z-index: -1;
-      pointer-events: none;
     }
 
-    /* Open Entry Screen */
     #openScreen {
       position: fixed;
       inset: 0;
       z-index: 9999;
-      background: radial-gradient(circle at center, #2c0b5c 0%, #070312 100%);
+      background: radial-gradient(circle at center, #260a52 0%, #080412 100%);
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      text-align: center;
-      padding: 24px;
-      gap: 20px;
-      transition: opacity 0.55s ease, visibility 0.55s ease;
+      gap: 18px;
+      transition: opacity 0.45s ease, visibility 0.45s ease;
     }
+    #openScreen.hide { opacity: 0; visibility: hidden; pointer-events: none; }
 
-    #openScreen.hide {
-      opacity: 0;
-      visibility: hidden;
-      pointer-events: none;
-    }
-
-    .crest-wrap {
-      position: relative;
-      width: 104px;
-      height: 104px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-
-    .crest-ring {
-      position: absolute;
-      inset: 0;
+    .ring {
+      width: 78px;
+      height: 78px;
       border-radius: 50%;
       border: 2.5px solid transparent;
-      border-top-color: var(--glass-highlight);
+      border-top-color: var(--lilac-glow);
       border-right-color: var(--purple-bright);
-      animation: spinCrest 1.4s linear infinite;
-      box-shadow: 0 0 30px rgba(168, 85, 247, 0.48);
+      animation: spin 1.2s linear infinite;
     }
+    @keyframes spin { to { transform: rotate(360deg); } }
 
-    .crest-blob {
-      position: absolute;
-      inset: 14px;
-      border-radius: 44% 56% 52% 48% / 46% 42% 58% 54%;
-      border: 1.5px solid rgba(233, 213, 255, 0.6);
-      background: rgba(147, 51, 234, 0.25);
-      animation: morphBlob 3s ease-in-out infinite alternate;
-    }
-
-    .crest-text {
+    .open-text {
       font-family: 'Cinzel Decorative', serif;
-      font-size: 0.9rem;
-      font-weight: 900;
-      letter-spacing: 1.5px;
-      color: #ffffff;
-      text-shadow: 0 0 16px rgba(216, 180, 254, 0.9);
-      z-index: 2;
-    }
-
-    @keyframes spinCrest { to { transform: rotate(360deg); } }
-    @keyframes morphBlob {
-      0% { border-radius: 44% 56% 52% 48% / 46% 42% 58% 54%; transform: rotate(0deg); }
-      100% { border-radius: 58% 42% 44% 56% / 40% 58% 42% 60%; transform: rotate(180deg); }
-    }
-
-    .open-heading {
-      font-family: 'Cinzel Decorative', serif;
-      font-size: clamp(1.32rem, 4.8vw, 2rem);
+      font-size: 1.5rem;
       font-weight: 900;
       letter-spacing: 2.5px;
-      background: linear-gradient(90deg, #ffffff 0%, var(--purple-bright) 52%, var(--lilac-glow) 100%);
+      background: linear-gradient(90deg, #fff, var(--purple-bright), var(--lilac-glow));
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
-      filter: drop-shadow(0 0 18px rgba(168, 85, 247, 0.45));
-    }
-
-    .open-bar {
-      width: 220px;
-      height: 4px;
-      border-radius: 999px;
-      background: rgba(233, 213, 255, 0.14);
-      overflow: hidden;
-    }
-
-    .open-bar span {
-      display: block;
-      height: 100%;
-      width: 50%;
-      border-radius: 999px;
-      background: linear-gradient(90deg, var(--purple-core), var(--purple-bright), var(--lilac-glow));
-      animation: barFlow 1.3s ease-in-out infinite;
-    }
-
-    @keyframes barFlow {
-      0% { transform: translateX(-110%); width: 50%; }
-      50% { width: 78%; }
-      100% { transform: translateX(210%); width: 50%; }
     }
 
     .wrap {
-      max-width: 540px;
+      max-width: 520px;
       margin: 0 auto;
-      padding: 20px 14px 42px;
+      padding: 20px 14px 40px;
     }
 
+    /* Pure Glass Panel */
     .glass-panel {
-      background: var(--glass-shell);
-      backdrop-filter: blur(26px) saturate(165%);
-      -webkit-backdrop-filter: blur(26px) saturate(165%);
-      border: 1px solid var(--glass-border);
-      border-radius: 28px;
-      padding: 22px 18px;
+      background: var(--glass-bg);
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
+      border: 1px solid var(--glass-line);
+      border-radius: 24px;
+      padding: 20px 16px;
       box-shadow:
-        0 24px 60px rgba(5, 1, 15, 0.78),
-        0 0 42px rgba(147, 51, 234, 0.28),
-        inset 0 1.5px 0 var(--glass-highlight),
-        inset 0 -1px 0 rgba(192, 132, 252, 0.2);
+        0 18px 46px rgba(4, 1, 12, 0.65),
+        inset 0 1px 0 rgba(255, 255, 255, 0.24);
     }
 
     .top {
       text-align: center;
-      padding-bottom: 14px;
+      padding-bottom: 12px;
       margin-bottom: 14px;
-      border-bottom: 1px solid rgba(216, 180, 254, 0.22);
+      border-bottom: 1px solid rgba(233, 213, 255, 0.18);
     }
 
     .title {
       font-family: 'Cinzel Decorative', serif;
-      font-size: 1.5rem;
+      font-size: 1.48rem;
       font-weight: 900;
       letter-spacing: 2px;
-      background: linear-gradient(90deg, #ffffff 0%, var(--purple-bright) 55%, var(--lilac-glow) 100%);
+      background: linear-gradient(90deg, #fff, var(--purple-bright), var(--lilac-glow));
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
     }
 
-    .subtitle {
+    .sub {
       font-family: 'Syne', sans-serif;
-      font-size: 0.7rem;
-      font-weight: 700;
+      font-size: 0.68rem;
       letter-spacing: 2.5px;
       color: var(--purple-bright);
-      margin-top: 5px;
+      margin-top: 4px;
     }
 
-    /* Music Strip */
-    .music-strip {
+    .music-box {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 10px;
-      padding: 12px 14px;
-      border-radius: 17px;
-      margin-bottom: 14px;
-      background: linear-gradient(135deg, rgba(147, 51, 234, 0.3), rgba(88, 28, 135, 0.42));
-      backdrop-filter: blur(18px);
-      border: 1px solid rgba(233, 213, 255, 0.42);
-      box-shadow: 0 8px 24px rgba(10, 2, 24, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.28);
+      padding: 10px 14px;
+      border-radius: 15px;
+      margin-bottom: 12px;
+      background: rgba(147, 51, 234, 0.18);
+      backdrop-filter: blur(14px);
+      border: 1px solid var(--glass-line);
     }
 
-    .music-left {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      min-width: 0;
-    }
-
-    .eq {
-      display: flex;
-      align-items: flex-end;
-      gap: 2.5px;
-      height: 16px;
-      width: 18px;
-      flex-shrink: 0;
-    }
-
-    .eq i {
-      display: block;
-      width: 3.5px;
-      height: 5px;
-      border-radius: 3px;
-      background: var(--lilac-glow);
-    }
-
-    .eq.playing i:nth-child(1) { animation: eqBounce 0.7s infinite ease-in-out; }
-    .eq.playing i:nth-child(2) { animation: eqBounce 0.55s 0.12s infinite ease-in-out; }
-    .eq.playing i:nth-child(3) { animation: eqBounce 0.8s 0.05s infinite ease-in-out; }
-    .eq.playing i:nth-child(4) { animation: eqBounce 0.65s 0.2s infinite ease-in-out; }
-
-    @keyframes eqBounce {
-      0%, 100% { height: 4px; }
-      50% { height: 16px; }
-    }
-
-    .track-box { overflow: hidden; }
-    .track-title {
+    .music-info { min-width: 0; }
+    .song-name {
       font-size: 0.82rem;
       font-weight: 700;
-      color: #ffffff;
+      color: #fff;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
     }
-    .track-state {
-      font-size: 0.69rem;
+    .song-sub {
+      font-size: 0.68rem;
       color: var(--lilac-glow);
     }
 
-    .music-btn {
+    .play-btn {
       padding: 7px 14px;
       border-radius: 999px;
-      border: 1px solid rgba(243, 232, 255, 0.58);
-      background: linear-gradient(135deg, rgba(168, 85, 247, 0.45), rgba(126, 34, 206, 0.55));
-      color: #ffffff;
+      border: 1px solid var(--glass-bright-line);
+      background: rgba(168, 85, 247, 0.34);
+      color: #fff;
       font-family: 'Syne', sans-serif;
       font-size: 0.7rem;
       font-weight: 700;
-      letter-spacing: 1px;
       cursor: pointer;
       flex-shrink: 0;
     }
 
-    .status-bar {
+    .status-row {
       display: flex;
       justify-content: space-between;
       align-items: center;
       background: var(--glass-card);
-      backdrop-filter: blur(18px);
-      border: 1px solid rgba(216, 180, 254, 0.26);
-      border-radius: 15px;
-      padding: 11px 14px;
-      margin-bottom: 14px;
-      font-size: 0.85rem;
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16);
+      backdrop-filter: blur(14px);
+      border: 1px solid var(--glass-line);
+      border-radius: 14px;
+      padding: 10px 14px;
+      margin-bottom: 12px;
+      font-size: 0.84rem;
     }
 
     .pill {
-      padding: 5px 12px;
+      padding: 4px 11px;
       border-radius: 999px;
-      font-size: 0.72rem;
+      font-size: 0.7rem;
       font-weight: 700;
       background: rgba(244, 63, 94, 0.18);
       color: var(--rose-alert);
       border: 1px solid var(--rose-edge);
     }
-
     .pill.online {
-      background: rgba(168, 85, 247, 0.3);
+      background: rgba(168, 85, 247, 0.28);
       color: var(--lilac-glow);
-      border-color: var(--glass-highlight);
-      box-shadow: 0 0 14px rgba(168, 85, 247, 0.38);
+      border-color: var(--glass-bright-line);
     }
 
     .card {
       background: var(--glass-card);
-      backdrop-filter: blur(22px) saturate(155%);
-      -webkit-backdrop-filter: blur(22px) saturate(155%);
-      border: 1px solid rgba(216, 180, 254, 0.28);
-      border-radius: 19px;
-      padding: 15px;
-      margin-bottom: 14px;
-      box-shadow:
-        0 12px 32px rgba(7, 2, 18, 0.48),
-        inset 0 1.2px 0 rgba(255, 255, 255, 0.22);
-    }
-
-    .card.vault-card {
-      background: linear-gradient(145deg, rgba(147, 51, 234, 0.3), rgba(46, 16, 101, 0.58));
-      border-color: var(--glass-highlight);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid var(--glass-line);
+      border-radius: 16px;
+      padding: 14px;
+      margin-bottom: 12px;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16);
     }
 
     .card-head {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-bottom: 11px;
+      margin-bottom: 10px;
     }
 
     .card-title {
       font-family: 'Syne', sans-serif;
-      font-size: 0.75rem;
+      font-size: 0.74rem;
       font-weight: 800;
-      letter-spacing: 1.5px;
+      letter-spacing: 1.4px;
       color: var(--lilac-glow);
     }
 
-    .mini-badge {
+    .badge {
       font-size: 0.68rem;
-      font-weight: 600;
-      padding: 3px 9px;
-      border-radius: 7px;
-      background: rgba(168, 85, 247, 0.22);
+      padding: 3px 8px;
+      border-radius: 6px;
+      background: rgba(168, 85, 247, 0.2);
       color: var(--lilac-glow);
-      border: 1px solid rgba(216, 180, 254, 0.3);
+    }
+    .badge.running {
+      background: rgba(192, 132, 252, 0.34);
+      color: #fff;
     }
 
-    .mini-badge.running {
-      background: rgba(192, 132, 252, 0.36);
-      color: #ffffff;
-      border-color: var(--glass-highlight);
-    }
-
-    .field-label {
+    .label-row {
       display: flex;
       justify-content: space-between;
-      align-items: center;
-      font-size: 0.76rem;
-      font-weight: 600;
+      font-size: 0.75rem;
       color: var(--lilac-glow);
-      margin-bottom: 6px;
+      margin-bottom: 5px;
     }
 
     .input, .textarea {
       width: 100%;
-      padding: 11px 13px;
-      margin-bottom: 10px;
-      border-radius: 12px;
-      border: 1px solid rgba(216, 180, 254, 0.3);
-      background: rgba(13, 5, 28, 0.72);
-      backdrop-filter: blur(12px);
-      color: #ffffff;
+      padding: 10px 12px;
+      margin-bottom: 9px;
+      border-radius: 10px;
+      border: 1px solid rgba(233, 213, 255, 0.25);
+      background: rgba(12, 5, 26, 0.55);
+      color: #fff;
       font-family: 'Space Grotesk', sans-serif;
-      font-size: 0.86rem;
+      font-size: 0.85rem;
       outline: none;
-      transition: border-color 0.2s ease, box-shadow 0.2s ease;
     }
+    .textarea { min-height: 64px; resize: vertical; }
+    .input::placeholder, .textarea::placeholder { color: #c4b5fd; opacity: 0.8; }
+    .input:focus, .textarea:focus { border-color: var(--glass-bright-line); }
 
-    .textarea {
-      min-height: 76px;
-      resize: vertical;
-      line-height: 1.45;
-    }
-
-    .input::placeholder, .textarea::placeholder { color: #c4b5fd; }
-
-    .input:focus, .textarea:focus {
-      border-color: var(--glass-highlight);
-      box-shadow: 0 0 0 3px rgba(168, 85, 247, 0.26);
-    }
-
-    .file-drop {
+    .file-btn {
       display: block;
       width: 100%;
-      padding: 12px;
-      border-radius: 12px;
-      border: 1px dashed rgba(216, 180, 254, 0.62);
-      background: rgba(13, 5, 28, 0.62);
+      padding: 11px;
+      border-radius: 10px;
+      border: 1px dashed rgba(233, 213, 255, 0.5);
+      background: rgba(12, 5, 26, 0.48);
       color: var(--lilac-glow);
-      font-size: 0.83rem;
-      font-weight: 500;
+      font-size: 0.82rem;
       text-align: center;
       cursor: pointer;
     }
@@ -420,71 +268,56 @@
     .row-2 {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: 10px;
+      gap: 9px;
     }
 
     .btn {
       width: 100%;
-      padding: 11px 12px;
-      border-radius: 12px;
-      border: 1px solid rgba(243, 232, 255, 0.38);
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid rgba(233, 213, 255, 0.32);
       font-family: 'Space Grotesk', sans-serif;
-      font-size: 0.83rem;
+      font-size: 0.82rem;
       font-weight: 700;
       cursor: pointer;
-      transition: transform 0.12s ease, box-shadow 0.2s ease;
     }
-
-    .btn:active { transform: scale(0.98); }
-
     .btn-purple {
-      background: linear-gradient(135deg, #7e22ce 0%, #a855f7 60%, #c084fc 100%);
-      color: #ffffff;
-      box-shadow: 0 8px 24px rgba(147, 51, 234, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.38);
+      background: linear-gradient(135deg, rgba(126, 34, 206, 0.85), rgba(168, 85, 247, 0.85));
+      color: #fff;
     }
-
-    .btn-liquid-vivid {
-      background: linear-gradient(135deg, #6b21a8 0%, #9333ea 50%, #d8b4fe 100%);
-      color: #ffffff;
-      box-shadow: 0 8px 24px rgba(168, 85, 247, 0.38), inset 0 1px 0 rgba(255, 255, 255, 0.42);
-    }
-
     .btn-danger {
       background: rgba(244, 63, 94, 0.18);
       color: #fecdd3;
       border-color: var(--rose-edge);
     }
 
-    .code-slot {
-      min-height: 54px;
-      border-radius: 12px;
-      background: rgba(10, 4, 22, 0.82);
-      border: 1px dashed rgba(216, 180, 254, 0.62);
+    .code-box {
+      min-height: 50px;
+      border-radius: 10px;
+      background: rgba(10, 4, 22, 0.65);
+      border: 1px dashed rgba(233, 213, 255, 0.5);
       display: flex;
       align-items: center;
       justify-content: center;
       font-family: 'Syne', sans-serif;
-      font-size: 1.3rem;
+      font-size: 1.25rem;
       font-weight: 800;
       letter-spacing: 4px;
-      color: #ffffff;
-      text-shadow: 0 0 14px rgba(192, 132, 252, 0.68);
+      color: #fff;
     }
-
-    .code-slot.idle {
+    .code-box.idle {
       font-family: 'Space Grotesk', sans-serif;
-      font-size: 0.8rem;
+      font-size: 0.78rem;
       font-weight: 500;
-      letter-spacing: 0.3px;
+      letter-spacing: 0;
       color: #c4b5fd;
-      text-shadow: none;
     }
 
     .copy-btn {
       padding: 4px 10px;
       border-radius: 7px;
-      border: 1px solid rgba(216, 180, 254, 0.5);
-      background: rgba(168, 85, 247, 0.25);
+      border: 1px solid var(--glass-line);
+      background: rgba(168, 85, 247, 0.22);
       color: var(--lilac-glow);
       font-size: 0.7rem;
       font-weight: 700;
@@ -492,152 +325,132 @@
     }
 
     .logs {
-      height: 170px;
+      height: 160px;
       overflow-y: auto;
-      padding: 11px;
-      border-radius: 12px;
-      background: rgba(8, 3, 18, 0.88);
-      border: 1px solid rgba(216, 180, 254, 0.26);
+      padding: 10px;
+      border-radius: 10px;
+      background: rgba(9, 3, 20, 0.72);
+      border: 1px solid rgba(233, 213, 255, 0.2);
       font-family: ui-monospace, monospace;
-      font-size: 0.75rem;
-      line-height: 1.5;
+      font-size: 0.74rem;
+      line-height: 1.45;
     }
-
-    .log-line { margin-bottom: 5px; word-break: break-word; }
+    .log-line { margin-bottom: 4px; word-break: break-word; }
     .log-info { color: #e9d5ff; }
     .log-success { color: #d8b4fe; }
     .log-error { color: #fda4af; }
   </style>
 </head>
 <body>
-  <div class="liquid-bg"></div>
-  <div class="liquid-grid"></div>
+  <div class="glass-backdrop"></div>
 
   <div id="openScreen">
-    <div class="crest-wrap">
-      <div class="crest-ring"></div>
-      <div class="crest-blob"></div>
-      <div class="crest-text">AIZEN</div>
-    </div>
-    <h1 class="open-heading">KYOKA SUIGETSU</h1>
-    <div class="open-bar"><span></span></div>
+    <div class="ring"></div>
+    <div class="open-text">KYOKA SUIGETSU</div>
   </div>
 
-  <audio id="bgSong" loop preload="auto" crossorigin="anonymous">
+  <audio id="bgSong" loop preload="auto">
     <source src="https://files.catbox.moe/9s4r2m.mp3" type="audio/mpeg" />
-    <source src="https://ia801407.us.archive.org/20/items/abba-lay-all-your-love-on-me/Lay%20All%20Your%20Love%20On%20Me.mp3" type="audio/mpeg" />
   </audio>
 
   <div class="wrap">
     <main class="glass-panel">
       <header class="top">
         <h1 class="title">KYOKA SUIGETSU</h1>
-        <div class="subtitle">AIZEN LIQUID GLASS // ENGINE</div>
+        <div class="sub">AIZEN GLASS ENGINE</div>
       </header>
 
-      <!-- Music Bar -->
-      <div class="music-strip">
-        <div class="music-left">
-          <div id="eqBars" class="eq">
-            <i></i><i></i><i></i><i></i>
-          </div>
-          <div class="track-box">
-            <div class="track-title">Lay All Your Love On Me</div>
-            <div id="songStatus" class="track-state">Tap PLAY or anywhere to start song</div>
-          </div>
+      <div class="music-box">
+        <div class="music-info">
+          <div class="song-name">Lay All Your Love On Me</div>
+          <div id="songNote" class="song-sub">Tap PLAY for sound</div>
         </div>
-        <button id="songBtn" class="music-btn" type="button" onclick="toggleSong()">PLAY</button>
+        <button id="songBtn" class="play-btn" type="button" onclick="toggleSong()">PLAY</button>
       </div>
 
-      <div class="status-bar">
+      <div class="status-row">
         <div>Number: <strong id="connNum">Not Connected</strong></div>
         <span id="statusPill" class="pill">Offline</span>
       </div>
 
-      <!-- 1. Number & Pairing -->
+      <!-- 1. Pairing -->
       <section class="card">
         <div class="card-head">
-          <span class="card-title">1. NUMBER &amp; WHATSAPP PAIRING</span>
+          <span class="card-title">1. PAIRING</span>
         </div>
-        <input id="phoneInput" class="input" type="text" placeholder="WhatsApp number with country code (e.g. 919876543210)" />
+        <input id="phoneInput" class="input" type="text" placeholder="919876543210" />
         <div class="row-2">
-          <button class="btn btn-purple" type="button" onclick="generateCode()">Get Pairing Code</button>
+          <button class="btn btn-purple" type="button" onclick="generateCode()">Get Code</button>
           <button class="btn btn-danger" type="button" onclick="logoutBot()">Logout</button>
         </div>
       </section>
 
-      <!-- 2. Dedicated Pairing Code Vault -->
-      <section class="card vault-card">
-        <div class="card-head">
-          <span class="card-title">2. PAIRING CODE VAULT</span>
-          <button class="copy-btn" type="button" onclick="copyCode()">Copy Code</button>
-        </div>
-        <div id="codeBox" class="code-slot idle">Pairing code will appear here...</div>
-      </section>
-
-      <!-- 3. Words File Upload (Line-by-Line) -->
+      <!-- 2. Pairing Vault -->
       <section class="card">
         <div class="card-head">
-          <span class="card-title">3. WORDS FILE (.TXT LINE BY LINE)</span>
-          <span id="lineCountBadge" class="mini-badge">0 lines loaded</span>
+          <span class="card-title">2. PAIRING CODE</span>
+          <button class="copy-btn" type="button" onclick="copyCode()">Copy</button>
         </div>
-        <label class="file-drop" for="txtFileInput">
-          Tap to Select .TXT File (Each line will be sent separately)
-        </label>
+        <div id="codeBox" class="code-box idle">Waiting for code...</div>
+      </section>
+
+      <!-- 3. Words File -->
+      <section class="card">
+        <div class="card-head">
+          <span class="card-title">3. WORDS FILE (.TXT)</span>
+          <span id="lineCountBadge" class="badge">0 lines</span>
+        </div>
+        <label class="file-btn" for="txtFileInput">Select .TXT File</label>
         <input id="txtFileInput" type="file" accept=".txt,text/plain" style="display:none;" onchange="handleFileUpload(event)" />
       </section>
 
-      <!-- 4. Single Group Target + Multiple @Tag Targets -->
+      <!-- 4. Single GC + Multiple @Tag -->
       <section class="card">
         <div class="card-head">
-          <span class="card-title">4. GROUP (GC) &amp; MULTI-@TAG BOX</span>
-          <span id="gcStateBadge" class="mini-badge">Stopped</span>
+          <span class="card-title">4. GROUP &amp; MULTI-@TAG</span>
+          <span id="gcStateBadge" class="badge">Stopped</span>
         </div>
-        <input id="gcTargetInput" class="input" type="text" placeholder="Single Group Link (https://chat.whatsapp.com/...) or Group JID (...@g.us)" />
-        <textarea id="gcTagNumbersInput" class="textarea" style="min-height: 64px;" placeholder="Multiple @Tag numbers (1 or more numbers, one per line or comma separated — leave empty for no tag)"></textarea>
-
-        <div class="field-label">
-          <span>Custom Delay (sec or ms — e.g. 2.5 or 4000)</span>
-          <span id="gcDelayLabel">5000ms (5.0s)</span>
+        <input id="gcTargetInput" class="input" type="text" placeholder="Group link or JID" />
+        <textarea id="gcTagNumbersInput" class="textarea" placeholder="Tag numbers (comma or new line)"></textarea>
+        <div class="label-row">
+          <span>Delay (sec / ms)</span>
+          <span id="gcDelayLabel">5000ms</span>
         </div>
-        <div class="row-2" style="margin-bottom: 10px;">
-          <input id="gcCustomDelayInput" class="input" style="margin-bottom: 0;" type="number" value="5" min="0.5" step="0.5" placeholder="e.g. 2.5 (sec) or 2500 (ms)" oninput="updateGcDelayPreview()" />
+        <div class="row-2" style="margin-bottom: 9px;">
+          <input id="gcCustomDelayInput" class="input" style="margin-bottom: 0;" type="number" value="5" min="0.5" step="0.5" placeholder="5" oninput="updateGcDelayPreview()" />
           <button class="btn btn-purple" type="button" onclick="applyCustomDelay('gc')">Apply Delay</button>
         </div>
-
         <div class="row-2">
-          <button class="btn btn-liquid-vivid" type="button" onclick="startGcLoop()">Start GC Loop</button>
-          <button class="btn btn-danger" type="button" onclick="stopGcLoop()">Stop &amp; Remove Link</button>
+          <button class="btn btn-purple" type="button" onclick="startGcLoop()">Start GC</button>
+          <button class="btn btn-danger" type="button" onclick="stopGcLoop()">Stop &amp; Clear</button>
         </div>
       </section>
 
-      <!-- 5. Multi-Target DM Control Box -->
+      <!-- 5. Multi DM -->
       <section class="card">
         <div class="card-head">
-          <span class="card-title">5. DIRECT MESSAGE (DM) MULTI-TARGET BOX</span>
-          <span id="dmStateBadge" class="mini-badge">Stopped</span>
+          <span class="card-title">5. MULTI DM</span>
+          <span id="dmStateBadge" class="badge">Stopped</span>
         </div>
-        <textarea id="dmNumbersInput" class="textarea" placeholder="Enter one or multiple DM numbers with country code — one per line or comma separated (e.g. 919876543210)"></textarea>
-
-        <div class="field-label">
-          <span>Custom Delay (sec or ms — e.g. 2.5 or 4000)</span>
-          <span id="dmDelayLabel">5000ms (5.0s)</span>
+        <textarea id="dmNumbersInput" class="textarea" placeholder="DM numbers (comma or new line)"></textarea>
+        <div class="label-row">
+          <span>Delay (sec / ms)</span>
+          <span id="dmDelayLabel">5000ms</span>
         </div>
-        <div class="row-2" style="margin-bottom: 10px;">
-          <input id="dmCustomDelayInput" class="input" style="margin-bottom: 0;" type="number" value="5" min="0.5" step="0.5" placeholder="e.g. 2.5 (sec) or 2500 (ms)" oninput="updateDmDelayPreview()" />
+        <div class="row-2" style="margin-bottom: 9px;">
+          <input id="dmCustomDelayInput" class="input" style="margin-bottom: 0;" type="number" value="5" min="0.5" step="0.5" placeholder="5" oninput="updateDmDelayPreview()" />
           <button class="btn btn-purple" type="button" onclick="applyCustomDelay('dm')">Apply Delay</button>
         </div>
-
         <div class="row-2">
-          <button class="btn btn-purple" type="button" onclick="startDmLoop()">Start DM Loop</button>
-          <button class="btn btn-danger" type="button" onclick="stopDmLoop()">Stop DM Loop</button>
+          <button class="btn btn-purple" type="button" onclick="startDmLoop()">Start DM</button>
+          <button class="btn btn-danger" type="button" onclick="stopDmLoop()">Stop DM</button>
         </div>
       </section>
 
-      <!-- 6. Live System Logs -->
+      <!-- 6. Logs -->
       <section class="card" style="margin-bottom: 0;">
         <div class="card-head">
-          <span class="card-title">6. LIVE SYSTEM LOGS</span>
+          <span class="card-title">6. LOGS</span>
         </div>
         <div id="logTerminal" class="logs"></div>
       </section>
@@ -649,93 +462,88 @@
     let uploadedLines = [];
     const bgSong = document.getElementById('bgSong');
     const songBtn = document.getElementById('songBtn');
-    const songStatus = document.getElementById('songStatus');
-    const eqBars = document.getElementById('eqBars');
+    const songNote = document.getElementById('songNote');
+    bgSong.volume = 0.85;
 
-    let isPlayingAudio = false;
-    let synthCtx = null;
-    let synthTimer = null;
+    let audioActive = false;
+    let fallbackInterval = null;
+    let audioCtx = null;
 
-    function startAmbientSynthFallback() {
-      if (synthTimer) return;
-      const AudioCtx = window.AudioContext || window.webkitAudioContext;
-      if (!AudioCtx) return;
-      synthCtx = synthCtx || new AudioCtx();
-      if (synthCtx.state === 'suspended') synthCtx.resume().catch(() => {});
+    function playFallbackChime() {
+      if (fallbackInterval) return;
+      const Ctx = window.AudioContext || window.webkitAudioContext;
+      if (!Ctx) return;
+      audioCtx = audioCtx || new Ctx();
+      if (audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
 
-      const notes = [261.63, 329.63, 392.0, 493.88, 392.0, 329.63];
-      let step = 0;
-      const playStep = () => {
-        if (!isPlayingAudio || !synthCtx) return;
-        const osc = synthCtx.createOscillator();
-        const gain = synthCtx.createGain();
-        osc.type = 'sine';
-        osc.frequency.setValueAtTime(notes[step % notes.length], synthCtx.currentTime);
-        gain.gain.setValueAtTime(0.0001, synthCtx.currentTime);
-        gain.gain.exponentialRampToValueAtTime(0.025, synthCtx.currentTime + 0.08);
-        gain.gain.exponentialRampToValueAtTime(0.0001, synthCtx.currentTime + 0.55);
+      const freqs = [293.66, 369.99, 440.0, 587.33];
+      let idx = 0;
+      const tick = () => {
+        if (!audioActive || !audioCtx) return;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(freqs[idx % freqs.length], audioCtx.currentTime);
+        gain.gain.setValueAtTime(0.001, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.05, audioCtx.currentTime + 0.05);
+        gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + 0.45);
         osc.connect(gain);
-        gain.connect(synthCtx.destination);
+        gain.connect(audioCtx.destination);
         osc.start();
-        osc.stop(synthCtx.currentTime + 0.58);
-        step += 1;
+        osc.stop(audioCtx.currentTime + 0.48);
+        idx += 1;
       };
-      playStep();
-      synthTimer = setInterval(playStep, 600);
+      tick();
+      fallbackInterval = setInterval(tick, 520);
     }
 
-    function stopAmbientSynthFallback() {
-      if (synthTimer) {
-        clearInterval(synthTimer);
-        synthTimer = null;
+    function stopFallbackChime() {
+      if (fallbackInterval) {
+        clearInterval(fallbackInterval);
+        fallbackInterval = null;
       }
     }
 
     async function toggleSong(forcePlay = false) {
-      if (!forcePlay && isPlayingAudio) {
-        isPlayingAudio = false;
+      if (!forcePlay && audioActive) {
+        audioActive = false;
         bgSong.pause();
-        stopAmbientSynthFallback();
+        stopFallbackChime();
         songBtn.textContent = 'PLAY';
-        songStatus.textContent = 'Paused • Lay All Your Love On Me';
-        eqBars.classList.remove('playing');
+        songNote.textContent = 'Paused';
         return;
       }
 
-      isPlayingAudio = true;
+      audioActive = true;
       songBtn.textContent = 'PAUSE';
-      eqBars.classList.add('playing');
-      songStatus.textContent = 'Playing • Lay All Your Love On Me';
-
+      songNote.textContent = 'Playing • Lay All Your Love On Me';
       try {
         await bgSong.play();
       } catch {
-        startAmbientSynthFallback();
+        playFallbackChime();
       }
     }
 
     bgSong.addEventListener('error', () => {
-      if (isPlayingAudio) startAmbientSynthFallback();
+      if (audioActive) playFallbackChime();
     });
 
     window.addEventListener('load', () => {
       setTimeout(() => {
         document.getElementById('openScreen').classList.add('hide');
-      }, 1150);
+      }, 900);
       updateGcDelayPreview();
       updateDmDelayPreview();
     });
 
     document.addEventListener('pointerdown', () => {
-      if (!isPlayingAudio) {
-        toggleSong(true);
-      }
+      if (!audioActive) toggleSong(true);
     }, { once: true });
 
     function parseList(raw) {
       return String(raw || '')
         .split(/[\r\n,]+/)
-        .map(item => item.trim())
+        .map(s => s.trim())
         .filter(Boolean);
     }
 
@@ -748,12 +556,12 @@
 
     function updateGcDelayPreview() {
       const ms = toMsFromCustomInput(document.getElementById('gcCustomDelayInput').value, 5000);
-      document.getElementById('gcDelayLabel').textContent = `${ms}ms (${(ms / 1000).toFixed(1)}s)`;
+      document.getElementById('gcDelayLabel').textContent = `${ms}ms`;
     }
 
     function updateDmDelayPreview() {
       const ms = toMsFromCustomInput(document.getElementById('dmCustomDelayInput').value, 5000);
-      document.getElementById('dmDelayLabel').textContent = `${ms}ms (${(ms / 1000).toFixed(1)}s)`;
+      document.getElementById('dmDelayLabel').textContent = `${ms}ms`;
     }
 
     function applyCustomDelay(mode) {
@@ -779,9 +587,9 @@
     function generateCode() {
       toggleSong(true);
       const phone = document.getElementById('phoneInput').value.trim();
-      if (!phone) return addLog('error', '[ERROR] Please enter a WhatsApp number.');
+      if (!phone) return addLog('error', '[ERROR] Enter number.');
       const codeBox = document.getElementById('codeBox');
-      codeBox.textContent = 'Generating code...';
+      codeBox.textContent = 'Generating...';
       codeBox.classList.add('idle');
       socket.emit('pair_bot', { phone });
     }
@@ -789,7 +597,7 @@
     function logoutBot() {
       toggleSong(true);
       const codeBox = document.getElementById('codeBox');
-      codeBox.textContent = 'Pairing code will appear here...';
+      codeBox.textContent = 'Waiting for code...';
       codeBox.classList.add('idle');
       socket.emit('logout_bot');
     }
@@ -799,10 +607,10 @@
       const codeBox = document.getElementById('codeBox');
       const text = codeBox.textContent.trim();
       if (!text || codeBox.classList.contains('idle')) {
-        return addLog('error', '[ERROR] Generate a pairing code before copying.');
+        return addLog('error', '[ERROR] No code to copy.');
       }
       navigator.clipboard?.writeText(text);
-      addLog('success', `[COPIED] Pairing code copied: ${text}`);
+      addLog('success', `[COPIED] ${text}`);
     }
 
     function handleFileUpload(event) {
@@ -812,13 +620,9 @@
       const reader = new FileReader();
       reader.onload = (e) => {
         const raw = String(e.target?.result || '');
-        uploadedLines = raw
-          .split(/\r?\n/)
-          .map(line => line.trim())
-          .filter(Boolean);
-
-        document.getElementById('lineCountBadge').textContent = `${uploadedLines.length} lines loaded`;
-        addLog('success', `[FILE] Loaded "${file.name}" (${uploadedLines.length} lines).`);
+        uploadedLines = raw.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+        document.getElementById('lineCountBadge').textContent = `${uploadedLines.length} lines`;
+        addLog('success', `[FILE] ${uploadedLines.length} lines loaded.`);
         socket.emit('upload_lines', { lines: uploadedLines });
       };
       reader.readAsText(file);
@@ -829,16 +633,8 @@
       const gcTarget = document.getElementById('gcTargetInput').value.trim();
       const tagNumbers = parseList(document.getElementById('gcTagNumbersInput').value);
       const delayMs = toMsFromCustomInput(document.getElementById('gcCustomDelayInput').value, 5000);
-
-      if (!gcTarget) {
-        return addLog('error', '[ERROR] Enter a Group Link or Group JID.');
-      }
-      socket.emit('start_gc_loop', {
-        gcTarget,
-        tagNumbers,
-        delayMs,
-        lines: uploadedLines
-      });
+      if (!gcTarget) return addLog('error', '[ERROR] Enter group link or JID.');
+      socket.emit('start_gc_loop', { gcTarget, tagNumbers, delayMs, lines: uploadedLines });
     }
 
     function stopGcLoop() {
@@ -851,15 +647,8 @@
       toggleSong(true);
       const dmNumbers = parseList(document.getElementById('dmNumbersInput').value);
       const delayMs = toMsFromCustomInput(document.getElementById('dmCustomDelayInput').value, 5000);
-
-      if (!dmNumbers.length) {
-        return addLog('error', '[ERROR] Enter at least one target DM number.');
-      }
-      socket.emit('start_dm_loop', {
-        dmNumbers,
-        delayMs,
-        lines: uploadedLines
-      });
+      if (!dmNumbers.length) return addLog('error', '[ERROR] Enter DM number(s).');
+      socket.emit('start_dm_loop', { dmNumbers, delayMs, lines: uploadedLines });
     }
 
     function stopDmLoop() {
@@ -879,17 +668,15 @@
       }
 
       if (typeof state.lineCount === 'number') {
-        document.getElementById('lineCountBadge').textContent = `${state.lineCount} lines loaded`;
+        document.getElementById('lineCountBadge').textContent = `${state.lineCount} lines`;
       }
 
       const gcBadge = document.getElementById('gcStateBadge');
-      gcBadge.textContent = state.gcRunning ? 'Running (Locked)' : 'Stopped';
+      gcBadge.textContent = state.gcRunning ? 'Running' : 'Stopped';
       gcBadge.classList.toggle('running', Boolean(state.gcRunning));
 
       const dmBadge = document.getElementById('dmStateBadge');
-      dmBadge.textContent = state.dmRunning
-        ? `Running (${state.dmTargetCount || 1} DMs)`
-        : 'Stopped';
+      dmBadge.textContent = state.dmRunning ? `Running (${state.dmTargetCount || 1})` : 'Stopped';
       dmBadge.classList.toggle('running', Boolean(state.dmRunning));
     });
 
